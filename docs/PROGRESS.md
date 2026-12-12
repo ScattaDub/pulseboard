@@ -4,18 +4,17 @@
 
 ## Now
 
-- **Task:** —
-- **Branch:** —
-- **Started:** —
-- **Notes:** —
+Nothing in progress.
 
 ## Schedule (Must + Should)
 
 Planned net hours. "Cumulative" is the planned hours of tasks that should be accepted by the end of the week.
 
+> **Decision (2026-12-12):** the dates are soft. When behind, the schedule shifts later; the scope stays as planned and no Should tasks are dropped. The table below is kept as the original baseline for comparison.
+
 | Week | Dates | Plan, h | Cumulative, h | Accepted by end of week, h | Milestones | Comment |
 |---|---|--:|--:|--:|---|---|
-| 1 | Dec 2 – Dec 6 | 12.5 | 12.5 | |  | |
+| 1 | Dec 2 – Dec 6 | 12.5 | 12.5 | 0 |  | |
 | 2 | Dec 7 – Dec 13 | 19.5 | 32 | |  | |
 | 3 | Dec 14 – Dec 20 | 19 | 51 | |  | |
 | 4 | Dec 21 – Dec 27 | 17 | 68 | |  | |
@@ -35,7 +34,7 @@ Priorities: 🟥 Must · 🟧 Should · 🟨 Could · ⬛ Out of plan
 
 | ID | Task | Prio | Mode | Plan, h | Week | Actual, h | Status | Accepted |
 |---|---|:-:|:-:|--:|:-:|--:|:-:|---|
-| PB-0.1 | MongoDB: documents and CRUD | 🟥 | 🎓 | 3 | 1 | | ⬜ | |
+| PB-0.1 | MongoDB: documents and CRUD | 🟥 | 🎓 | 3 | 1 | 4.5 | ✅ | 2026-12-12 |
 | PB-0.2 | MongoDB: aggregation pipeline | 🟥 | 🎓 | 3 | 1 | | ⬜ | |
 | PB-0.3 | MongoDB: indexes and explain | 🟥 | 🎓 | 2.5 | 1 | | ⬜ | |
 | PB-0.4 | MongoDB: data modeling | 🟥 | 🎓 | 2.5 | 1 | | ⬜ | |
@@ -209,6 +208,14 @@ Priorities: 🟥 Must · 🟧 Should · 🟨 Could · ⬛ Out of plan
 - what I learned
 - what was not obvious
 -->
+
+### PB-0.1 · 2026-12-12
+- Documents are read with query filters and changed with update operators (`$set`, `$inc`, `$push`, and others). `updateOne` without operators is rejected by the driver, which prevents an accidental full-document replacement.
+- `matchedCount` is the number of documents the filter matched; `modifiedCount` is the number actually changed. A write that sets a field to its current value matches but does not modify.
+- `upsert: true` inserts a new document when nothing matches. `findOneAndUpdate` with `returnDocument` returns the document either before or after the update.
+- Not obvious: BSON comparison is strict about types. A string `_id` never matches an ObjectId `_id`, and `findOne` returns `null` without an error.
+- Not obvious: `$gt` and similar operators skip values of other BSON types, so non-numeric values are silently left out of a numeric range.
+- Not obvious: `{ field: null }` matches both a stored `null` and a missing field.
 
 ## Tech debt
 
