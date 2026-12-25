@@ -15,9 +15,9 @@ Planned net hours. "Cumulative" is the planned hours of tasks that should be acc
 | Week | Dates | Plan, h | Cumulative, h | Accepted by end of week, h | Milestones | Comment |
 |---|---|--:|--:|--:|---|---|
 | 1 | Dec 2 – Dec 6 | 12.5 | 12.5 | 0 |  | |
-| 2 | Dec 7 – Dec 13 | 19.5 | 32 | |  | |
+| 2 | Dec 7 – Dec 13 | 19.5 | 32 | 3 |  | |
 | 3 | Dec 14 – Dec 20 | 19 | 51 | |  | |
-| 4 | Dec 21 – Dec 27 | 17 | 68 | |  | |
+| 4 | Dec 21 – Dec 27 | 17 | 68 | 6 |  | |
 | 5 | Dec 28 – Jan 3 | 17.5 | 85.5 | | M1 | |
 | 6 | Jan 4 – Jan 10 | 20 | 105.5 | | M2 | |
 | 7 | Jan 11 – Jan 17 | 18.5 | 124 | |  | |
@@ -35,7 +35,7 @@ Priorities: 🟥 Must · 🟧 Should · 🟨 Could · ⬛ Out of plan
 | ID | Task | Prio | Mode | Plan, h | Week | Actual, h | Status | Accepted |
 |---|---|:-:|:-:|--:|:-:|--:|:-:|---|
 | PB-0.1 | MongoDB: documents and CRUD | 🟥 | 🎓 | 3 | 1 | 4.5 | ✅ | 2026-12-12 |
-| PB-0.2 | MongoDB: aggregation pipeline | 🟥 | 🎓 | 3 | 1 | | ⬜ | |
+| PB-0.2 | MongoDB: aggregation pipeline | 🟥 | 🎓 | 3 | 1 | ~4 | ✅ | 2026-12-25 |
 | PB-0.3 | MongoDB: indexes and explain | 🟥 | 🎓 | 2.5 | 1 | | ⬜ | |
 | PB-0.4 | MongoDB: data modeling | 🟥 | 🎓 | 2.5 | 1 | | ⬜ | |
 | PB-0.5 | MongoDB: replica sets, transactions, change streams, TTL | 🟥 | 🎓 | 1.5 | 1 | | ⬜ | |
@@ -209,6 +209,13 @@ Priorities: 🟥 Must · 🟧 Should · 🟨 Could · ⬛ Out of plan
 - what was not obvious
 -->
 
+### PB-0.2 · 2026-12-25
+- Filter before `$lookup`, and look up by an indexed field. Item 3a (`$lookup` into `comments` with no index on `comments.movie_id`) took ~161 s with a NestedLoopJoin; item 3b (filter first) took ~23 ms with 243 indexed lookups.
+- The same operator behaves differently by position: `$sum` inside `$group` is an accumulator over documents; outside `$group` it sums the elements of an array.
+- Missing fields never raise errors in MongoDB. Documents with a missing grouping field silently fall into the `null` group. `$exists` does not catch the empty array that `$lookup` creates. A field computed in a stage is not visible to that same stage.
+- Embedding is a JOIN done at write time. In item 8, the SQL JOIN and GROUP BY became computations inside one document. The cost is that frequent updates hit a single document.
+- Process: at the developer's request, most stage comments in items 1, 3, 4, 6 and 8 were written by Claude; the pipeline code was written by the developer. The quiz scenario where `$unwind` dropping documents is a bug was provided by Claude.
+
 ### PB-0.1 · 2026-12-12
 - Documents are read with query filters and changed with update operators (`$set`, `$inc`, `$push`, and others). `updateOne` without operators is rejected by the driver, which prevents an accidental full-document replacement.
 - `matchedCount` is the number of documents the filter matched; `modifiedCount` is the number actually changed. A write that sets a field to its current value matches but does not modify.
@@ -221,7 +228,8 @@ Priorities: 🟥 Must · 🟧 Should · 🟨 Could · ⬛ Out of plan
 
 | # | Where | What | From task | Priority | Resolved in |
 |---|---|---|---|---|---|
-| | | | | | |
+| 1 | `learning/mongo/02-aggregation.js`, item 3 conclusion | Claim that an index on `comments.movie_id` speeds up item 3a is not measured; verify with `explain('executionStats')` | PB-0.2 | Medium | open (PB-0.3) |
+| 2 | `learning/mongo/02-aggregation.js`, item 3 | `$lookup` in its `pipeline` form (correlated subquery) not practiced; needed for invariant T4 (tenant filter inside `$lookup`) | PB-0.2 | High | open (before PB-3.6) |
 
 ## Bugs found
 
